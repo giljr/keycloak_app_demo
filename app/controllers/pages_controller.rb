@@ -43,9 +43,6 @@ class PagesController < ApplicationController
     redirect_to "#{keycloak_logout_url}?redirect_uri=#{redirect_uri}"
   end
 
-
-
-
   private
 
   def decode_token
@@ -85,65 +82,4 @@ class PagesController < ApplicationController
     Rails.logger.warn "Failed to fetch JWKS"
     JWT::JWK::Set.new([])
   end
-end
-class PagesController < ApplicationController
-  require "jwt"
-  require "net/http"
-  require "json"
-
-  REALM = ENV.fetch("KEYCLOAK_REALM")
-  SITE  = ENV.fetch("KEYCLOAK_SITE")
-
-  def secured
-    payload = decode_token
-    if payload && has_role?(payload, "user")
-      @user_info = payload
-      render "secured"
-    else
-      render plain: "Unauthorized", status: :unauthorized
-    end
-  end
-
-  def admin
-    payload = decode_token
-    if payload && has_role?(payload, "admin")
-      @user_info = payload
-      render "admin"
-    else
-      render plain: "Forbidden", status: :forbidden
-    end
-  end
-
-  private
-
-  def current_user_info
-    {
-      user_id: session[:user_id],
-      roles: session[:roles] || []
-    }
-  end
-
-
-  def token_from_header
-    auth = request.get_header("HTTP_AUTHORIZATION")
-    auth&.start_with?("Bearer ") && auth.split.last
-  end
-
-  def has_role?(payload, role)
-    roles = payload.dig("realm_access", "roles") || []
-    Rails.logger.debug "Checking role '#{role}' in #{roles.inspect}"
-    roles.include?(role)
-  end
-
-  def fetch_jwks
-    @jwks ||= begin
-      uri = URI("#{SITE}/realms/#{REALM}/protocol/openid-connect/certs")
-      keys = JSON.parse(Net::HTTP.get_response(uri).body)["keys"]
-      JWT::JWK::Set.new(keys)
-    rescue
-      Rails.logger.warn "Failed to fetch JWKS"
-      JWT::JWK::Set.new([])
-    end
-  end
-
 end
