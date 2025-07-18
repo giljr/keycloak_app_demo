@@ -1,5 +1,6 @@
-PATH
-  remote: ../rails_gems_keycloak_middleware
+GIT
+  remote: https://github.com/giljr/rails_gems_keycloak_middleware.git
+  revision: b28d57b9b426dccaf6999bf2e004980604c46a9b
   specs:
     keycloak_middleware (0.1.4)
       jwt

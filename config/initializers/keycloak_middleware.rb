@@ -1,6 +1,6 @@
 Rails.application.config.middleware.use KeycloakMiddleware::Middleware do |config|
   # Configure the protected paths and required roles
-  config.debug = false
+  config.debug = true
   config.protect "/secured", role: "user"
   config.protect "/admin", role: "admin"
 
